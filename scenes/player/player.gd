@@ -25,7 +25,10 @@ extends CharacterBody2D
 @export var attack_duration: float = 0.12
 @export var attack_cooldown: float = 0.15
 @export var attack_knockback: Vector2 = Vector2(180.0, -90.0)
+@export var down_attack_knockback: Vector2 = Vector2(90.0, -320.0)
+@export var up_attack_knockback: Vector2 = Vector2(90.0, 320.0)
 
+@onready var _visual: ColorRect = $Visual
 @onready var _attack_area: Area2D = $AttackHitbox
 @onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
 @onready var _attack_visual: ColorRect = $AttackHitbox/Visual
@@ -40,12 +43,15 @@ var _last_tap_time: float = -1.0
 
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
+var _was_on_floor: bool = true
 
 var _facing_direction: float = 1.0
 var _is_attacking: bool = false
 var _attack_timer: float = 0.0
 var _attack_cooldown_timer: float = 0.0
+var _current_attack_knockback: Vector2 = Vector2.ZERO
 var _hit_targets: Array[Node] = []
+var _flash_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -115,12 +121,19 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
+		_visual.scale = Vector2(0.8, 1.2)
 
 	# Variable jump height on early release
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= jump_cut_multiplier
 
 	move_and_slide()
+
+	# Landing squash
+	if is_on_floor() and not _was_on_floor:
+		_visual.scale = Vector2(1.2, 0.8)
+	_was_on_floor = is_on_floor()
+	_visual.scale = _visual.scale.lerp(Vector2.ONE, minf(delta * 14.0, 1.0))
 
 
 func _update_facing() -> void:
@@ -131,6 +144,12 @@ func _start_attack() -> void:
 	_is_attacking = true
 	_attack_timer = attack_duration
 	_hit_targets.clear()
+	if Input.is_action_pressed("move_down"):
+		_current_attack_knockback = down_attack_knockback
+	elif Input.is_action_pressed("jump"):
+		_current_attack_knockback = up_attack_knockback
+	else:
+		_current_attack_knockback = attack_knockback
 	_attack_visual.visible = true
 	_check_attack_hits()
 
@@ -148,12 +167,40 @@ func _check_attack_hits() -> void:
 		var target: Node = hit.collider
 		if target != null and target not in _hit_targets and target.has_method("take_hit"):
 			_hit_targets.append(target)
-			var kb := Vector2(_facing_direction * attack_knockback.x, attack_knockback.y)
+			var kb := Vector2(_facing_direction * _current_attack_knockback.x, _current_attack_knockback.y)
 			target.take_hit(kb)
+			_apply_hitstop(0.04)
+
+
+func _apply_hitstop(duration: float) -> void:
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+
+func _process(delta: float) -> void:
+	if _flash_timer > 0.0:
+		_flash_timer -= delta
+		if _flash_timer <= 0.0:
+			_visual.color = Color(1, 1, 1, 1)
+
+
+func take_hit(knockback: Vector2 = Vector2.ZERO) -> void:
+	_visual.color = Color(1.0, 0.25, 0.25, 1)
+	_flash_timer = 0.2
+	if knockback != Vector2.ZERO:
+		velocity = knockback
 
 
 func _handle_double_tap_dash() -> void:
 	if _dash_cooldown_timer > 0.0:
+		return
+
+	# Dedicated dash key (X)
+	if Input.is_action_just_pressed("dash"):
+		var input_dir := Input.get_axis("move_left", "move_right")
+		var dash_dir := signf(input_dir) if input_dir != 0.0 else _facing_direction
+		_start_dash(dash_dir)
 		return
 
 	var now := Time.get_ticks_msec() / 1000.0
@@ -166,13 +213,17 @@ func _handle_double_tap_dash() -> void:
 
 	if tap_dir != 0.0:
 		if tap_dir == _last_tap_direction and (now - _last_tap_time) <= double_tap_window:
-			_is_dashing = true
-			_dash_timer = dash_duration
-			_dash_direction = tap_dir
-			_facing_direction = tap_dir
-			_update_facing()
+			_start_dash(tap_dir)
 			_last_tap_direction = 0.0
 			_last_tap_time = -1.0
 		else:
 			_last_tap_direction = tap_dir
 			_last_tap_time = now
+
+
+func _start_dash(dir: float) -> void:
+	_is_dashing = true
+	_dash_timer = dash_duration
+	_dash_direction = dir
+	_facing_direction = dir
+	_update_facing()

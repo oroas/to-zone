@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://dummy.gd" id="1_dummy"]
+[ext_resource type="Script" path="res://scenes/dummy/dummy.gd" id="1_dummy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 32)
