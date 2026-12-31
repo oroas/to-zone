@@ -66,7 +66,7 @@ position = Vector2(40, 0)
 [node name="BotControls" type="HBoxContainer" parent="HUD"]
 offset_left = 12.0
 offset_top = 12.0
-offset_right = 300.0
+offset_right = 520.0
 offset_bottom = 44.0
 
 [node name="Label" type="Label" parent="HUD/BotControls"]
@@ -93,14 +93,36 @@ layout_mode = 2
 focus_mode = 0
 text = "Attack"
 
+[node name="ArchetypeOption" type="OptionButton" parent="HUD/BotControls"]
+layout_mode = 2
+focus_mode = 0
+
+[node name="ResetButton" type="Button" parent="HUD/BotControls"]
+layout_mode = 2
+focus_mode = 0
+text = "Reset"
+
+[node name="ComboLabel" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -60.0
+offset_top = 16.0
+offset_right = 60.0
+offset_bottom = 46.0
+grow_horizontal = 2
+horizontal_alignment = 1
+text = "2 HIT"
+
 [node name="DebugPanel" type="PanelContainer" parent="HUD"]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -250.0
-offset_top = -140.0
+offset_left = -280.0
+offset_top = -170.0
 offset_right = -12.0
 offset_bottom = -12.0
 grow_horizontal = 0
@@ -114,3 +136,5 @@ text = "Debug"
 [connection signal="pressed" from="HUD/BotControls/IdleButton" to="." method="_on_idle_pressed"]
 [connection signal="pressed" from="HUD/BotControls/JumpButton" to="." method="_on_jump_pressed"]
 [connection signal="pressed" from="HUD/BotControls/AttackButton" to="." method="_on_attack_pressed"]
+[connection signal="item_selected" from="HUD/BotControls/ArchetypeOption" to="." method="_on_archetype_selected"]
+[connection signal="pressed" from="HUD/BotControls/ResetButton" to="." method="_on_reset_pressed"]
