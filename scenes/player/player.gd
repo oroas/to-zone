@@ -28,6 +28,10 @@ extends CharacterBody2D
 @export var down_attack_knockback: Vector2 = Vector2(90.0, -320.0)
 @export var up_attack_knockback: Vector2 = Vector2(90.0, 320.0)
 
+@export_group("Parry")
+@export var parry_duration: float = 0.18
+@export var parry_cooldown: float = 0.25
+
 @onready var _visual: ColorRect = $Visual
 @onready var _attack_area: Area2D = $AttackHitbox
 @onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
@@ -51,6 +55,9 @@ var _attack_timer: float = 0.0
 var _attack_cooldown_timer: float = 0.0
 var _current_attack_knockback: Vector2 = Vector2.ZERO
 var _hit_targets: Array[Node] = []
+var _is_parrying: bool = false
+var _parry_timer: float = 0.0
+var _parry_cooldown_timer: float = 0.0
 var _flash_timer: float = 0.0
 
 
@@ -65,6 +72,8 @@ func _physics_process(delta: float) -> void:
 		_dash_cooldown_timer -= delta
 	if _attack_cooldown_timer > 0.0:
 		_attack_cooldown_timer -= delta
+	if _parry_cooldown_timer > 0.0:
+		_parry_cooldown_timer -= delta
 
 	if is_on_floor():
 		_coyote_timer = coyote_time
@@ -81,6 +90,19 @@ func _physics_process(delta: float) -> void:
 		var grav_mult := fall_gravity_multiplier if velocity.y > 0.0 else 1.0
 		velocity.y += gravity * grav_mult * delta
 
+	# Handle parry state
+	if _is_parrying:
+		_parry_timer -= delta
+		if _parry_timer <= 0.0:
+			_is_parrying = false
+			_parry_cooldown_timer = parry_cooldown
+			if _flash_timer <= 0.0:
+				_visual.color = Color(1, 1, 1, 1)
+	elif Input.is_action_just_pressed("parry") and _parry_cooldown_timer <= 0.0 and not _is_attacking:
+		_is_parrying = true
+		_parry_timer = parry_duration
+		_visual.color = Color(0.3, 0.85, 1.0, 1)
+
 	# Handle attack state
 	if _is_attacking:
 		_attack_timer -= delta
@@ -89,7 +111,8 @@ func _physics_process(delta: float) -> void:
 			_is_attacking = false
 			_attack_visual.visible = false
 			_attack_cooldown_timer = attack_cooldown
-	elif Input.is_action_just_pressed("attack") and _attack_cooldown_timer <= 0.0:
+			_update_facing()
+	elif Input.is_action_just_pressed("attack") and _attack_cooldown_timer <= 0.0 and not _is_parrying:
 		_start_attack()
 
 	# Handle dash / walk with smooth acceleration & deceleration
@@ -137,7 +160,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_facing() -> void:
-	_attack_area.position.x = _facing_direction * 16.0
+	_attack_area.position = Vector2(_facing_direction * 16.0, -20.0)
 
 
 func _start_attack() -> void:
@@ -146,10 +169,13 @@ func _start_attack() -> void:
 	_hit_targets.clear()
 	if Input.is_action_pressed("move_down"):
 		_current_attack_knockback = down_attack_knockback
+		_attack_area.position = Vector2(_facing_direction * 6.0, -4.0)
 	elif Input.is_action_pressed("jump"):
 		_current_attack_knockback = up_attack_knockback
+		_attack_area.position = Vector2(_facing_direction * 6.0, -38.0)
 	else:
 		_current_attack_knockback = attack_knockback
+		_attack_area.position = Vector2(_facing_direction * 16.0, -20.0)
 	_attack_visual.visible = true
 	_check_attack_hits()
 
@@ -186,6 +212,13 @@ func _process(delta: float) -> void:
 
 
 func take_hit(knockback: Vector2 = Vector2.ZERO) -> void:
+	if _is_parrying:
+		_is_parrying = false
+		_parry_cooldown_timer = 0.0
+		_visual.color = Color(0.9, 1.0, 1.0, 1)
+		_flash_timer = 0.15
+		_apply_hitstop(0.06)
+		return
 	_visual.color = Color(1.0, 0.25, 0.25, 1)
 	_flash_timer = 0.2
 	if knockback != Vector2.ZERO:
