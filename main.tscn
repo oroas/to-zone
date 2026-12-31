@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://dummy.tscn" id="2_dummy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(400, 20)
+
+[node name="Main" type="Node2D"]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -40)
+zoom = Vector2(3, 3)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+
+[node name="Visual" type="ColorRect" parent="Floor"]
+offset_left = -200.0
+offset_right = 200.0
+offset_bottom = 20.0
+color = Color(0.25, 0.25, 0.3, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+position = Vector2(0, 10)
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-20, 0)
+
+[node name="Dummy" parent="." instance=ExtResource("2_dummy")]
+position = Vector2(30, 0)
