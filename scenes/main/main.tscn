@@ -93,6 +93,23 @@ layout_mode = 2
 focus_mode = 0
 text = "Attack"
 
+[node name="DebugPanel" type="PanelContainer" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -140.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="DebugLabel" type="Label" parent="HUD/DebugPanel"]
+layout_mode = 2
+text = "Debug"
+
 [connection signal="pressed" from="HUD/BotControls/AIButton" to="." method="_on_ai_pressed"]
 [connection signal="pressed" from="HUD/BotControls/IdleButton" to="." method="_on_idle_pressed"]
 [connection signal="pressed" from="HUD/BotControls/JumpButton" to="." method="_on_jump_pressed"]
