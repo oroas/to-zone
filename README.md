@@ -1,1 +1,1 @@
-2D fighting game
+metroidvania

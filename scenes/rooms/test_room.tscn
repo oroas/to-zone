@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bt8e4evxu8dka" path="res://icon.svg" id="1_icon"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemy/hopper.tscn" id="3_hopper"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_l"]
 size = Vector2(421, 32)
@@ -98,6 +99,9 @@ shape = SubResource("RectangleShape2D_plat")
 
 [node name="Player" parent="." unique_id=307025988 instance=ExtResource("2_player")]
 position = Vector2(-140, -10)
+
+[node name="Hopper" parent="." instance=ExtResource("3_hopper")]
+position = Vector2(210, -2)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=511687619]
 position = Vector2(0, -24)
