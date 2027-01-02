@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://tcqwhrma0a0w"]
+
+[ext_resource type="Texture2D" uid="uid://bt8e4evxu8dka" path="res://icon.svg" id="1_icon"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_l"]
+size = Vector2(421, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_r"]
+size = Vector2(320, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(32, 320)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plat"]
+size = Vector2(96, 16)
+
+[node name="TestRoom" type="Node2D" unique_id=1824736181]
+
+[node name="FloorLeft" type="StaticBody2D" parent="." unique_id=1134295303]
+position = Vector2(-210, 16)
+
+[node name="Sprite2D" type="Sprite2D" parent="FloorLeft" unique_id=1492468953]
+modulate = Color(0.55, 0.55, 0.65, 1)
+position = Vector2(51.000004, 0)
+scale = Vector2(3.296875, 0.25)
+texture = ExtResource("1_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloorLeft" unique_id=1309388698]
+position = Vector2(50.5, 0)
+shape = SubResource("RectangleShape2D_ground_l")
+
+[node name="FloorRight" type="StaticBody2D" parent="." unique_id=1420407573]
+position = Vector2(210, 16)
+
+[node name="Sprite2D" type="Sprite2D" parent="FloorRight" unique_id=1561279621]
+modulate = Color(0.55, 0.55, 0.65, 1)
+scale = Vector2(2.5, 0.25)
+texture = ExtResource("1_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloorRight" unique_id=2131518081]
+shape = SubResource("RectangleShape2D_ground_r")
+
+[node name="LeftWall" type="StaticBody2D" parent="." unique_id=2024122786]
+position = Vector2(-386, -128)
+
+[node name="Sprite2D" type="Sprite2D" parent="LeftWall" unique_id=1066272072]
+modulate = Color(0.45, 0.45, 0.55, 1)
+scale = Vector2(0.25, 2.5)
+texture = ExtResource("1_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall" unique_id=200941101]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="." unique_id=957372471]
+position = Vector2(386, -128)
+
+[node name="Sprite2D" type="Sprite2D" parent="RightWall" unique_id=234555926]
+modulate = Color(0.45, 0.45, 0.55, 1)
+scale = Vector2(0.25, 2.5)
+texture = ExtResource("1_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=273495133]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="PlatformLowLeft" type="StaticBody2D" parent="." unique_id=1390173849]
+position = Vector2(-180, -48)
+
+[node name="Sprite2D" type="Sprite2D" parent="PlatformLowLeft" unique_id=1415932631]
+modulate = Color(0.7, 0.75, 0.85, 1)
+scale = Vector2(0.75, 0.125)
+texture = ExtResource("1_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformLowLeft" unique_id=453076956]
+shape = SubResource("RectangleShape2D_plat")
+
+[node name="PlatformMid" type="StaticBody2D" parent="." unique_id=727090993]
+position = Vector2(0, -88)
+
+[node name="Sprite2D" type="Sprite2D" parent="PlatformMid" unique_id=539687032]
+modulate = Color(0.7, 0.75, 0.85, 1)
+scale = Vector2(0.75, 0.125)
+texture = ExtResource("1_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformMid" unique_id=42326644]
+shape = SubResource("RectangleShape2D_plat")
+
+[node name="PlatformHighRight" type="StaticBody2D" parent="." unique_id=1847611813]
+position = Vector2(180, -136)
+
+[node name="Sprite2D" type="Sprite2D" parent="PlatformHighRight" unique_id=614125475]
+modulate = Color(0.7, 0.75, 0.85, 1)
+scale = Vector2(0.75, 0.125)
+texture = ExtResource("1_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformHighRight" unique_id=1081944046]
+shape = SubResource("RectangleShape2D_plat")
+
+[node name="Player" parent="." unique_id=307025988 instance=ExtResource("2_player")]
+position = Vector2(-140, -10)
+
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=511687619]
+position = Vector2(0, -24)
+zoom = Vector2(2.6, 2.6)
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
